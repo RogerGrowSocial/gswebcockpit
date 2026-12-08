@@ -15,7 +15,7 @@ export type Section = {
   id: string
   section_type: string
   position: number
-  content: { heading: string | null; level?: number; blocks: Block[] }
+  content: { heading: string | null; level?: number; blocks?: Block[]; [key: string]: unknown }
 }
 
 export type SeoRow = {

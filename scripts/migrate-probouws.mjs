@@ -2,7 +2,7 @@
 // (migration_records) plus renderable pages, sections and SEO metadata.
 // Usage: node --env-file=.env.development.local scripts/migrate-probouws.mjs [--limit=N]
 import { createHash } from 'node:crypto'
-import * as cheerio from 'cheerio'
+import { extractPage, toPath } from './extract-sections.mjs'
 import { createClient } from '@supabase/supabase-js'
 
 const ORIGIN = 'https://www.probouws.nl'
@@ -55,126 +55,6 @@ async function collectUrls() {
   return [...urls]
 }
 
-function toPath(url) {
-  const u = new URL(url)
-  let p = decodeURIComponent(u.pathname).toLowerCase()
-  if (p.length > 1) p = p.replace(/\/+$/, '')
-  p = p.replace(/[^a-z0-9\-/._~%]/g, '-')
-  return p || '/'
-}
-
-function clean(text) {
-  return (text || '').replace(/\s+/g, ' ').trim()
-}
-
-function absolutize(src) {
-  if (!src) return null
-  try {
-    return new URL(src, ORIGIN).toString()
-  } catch {
-    return null
-  }
-}
-
-function extract(html, finalUrl) {
-  const $ = cheerio.load(html)
-  const meta = (sel) => clean($(sel).attr('content'))
-  const structured = []
-  $('script[type="application/ld+json"]').each((_, el) => {
-    try {
-      structured.push(JSON.parse($(el).html()))
-    } catch {}
-  })
-
-  const forms = []
-  $('form').each((_, el) => {
-    const f = $(el)
-    if (f.hasClass('mobile-menu-searchform') || f.attr('role') === 'search') return
-    forms.push({
-      id: f.attr('id') || null,
-      action: f.attr('action') || null,
-      fields: f
-        .find('input,select,textarea')
-        .map((_, i) => ({ name: $(i).attr('name'), type: $(i).attr('type') || i.tagName, required: $(i).is('[aria-required="true"],[required]') }))
-        .get()
-        .filter((x) => x.name && !['hidden', 'submit'].includes(x.type)),
-    })
-  })
-
-  const main = $('main#main').length ? $('main#main') : $('main').first()
-  main.find('script,style,noscript,form,iframe,svg,header.pb-header,nav,.gform_wrapper').remove()
-
-  const images = []
-  const internal = new Set()
-  const external = new Set()
-  main.find('a[href]').each((_, a) => {
-    const href = absolutize($(a).attr('href'))
-    if (!href || href.startsWith('mailto:') || href.startsWith('tel:')) return
-    if (href.startsWith(ORIGIN)) internal.add(href.split('#')[0])
-    else if (href.startsWith('http')) external.add(href)
-  })
-
-  const sections = []
-  let current = { heading: null, blocks: [] }
-  const seenText = new Set()
-  main.find('h1,h2,h3,h4,p,li,img,blockquote').each((_, el) => {
-    const node = $(el)
-    const tag = el.tagName.toLowerCase()
-    if (tag === 'img') {
-      const src = absolutize(node.attr('data-src') || node.attr('src'))
-      if (!src || src.startsWith('data:')) return
-      const img = { src, alt: clean(node.attr('alt')) }
-      images.push(img)
-      current.blocks.push({ type: 'image', ...img })
-      return
-    }
-    if (tag === 'li' && node.find('p').length) return
-    if (tag === 'p' && node.parents('li').length) return
-    const text = clean(node.text())
-    if (!text || text.length < 2) return
-    const key = `${tag}:${text}`
-    if (seenText.has(key)) return
-    seenText.add(key)
-    if (tag === 'h1' || tag === 'h2') {
-      if (current.heading || current.blocks.length) sections.push(current)
-      current = { heading: text, level: tag === 'h1' ? 1 : 2, blocks: [] }
-    } else if (tag === 'h3' || tag === 'h4') {
-      current.blocks.push({ type: 'heading', text })
-    } else if (tag === 'li') {
-      const last = current.blocks.at(-1)
-      if (last?.type === 'list') last.items.push(text)
-      else current.blocks.push({ type: 'list', items: [text] })
-    } else if (tag === 'blockquote') {
-      current.blocks.push({ type: 'quote', text })
-    } else {
-      current.blocks.push({ type: 'paragraph', text })
-    }
-  })
-  if (current.heading || current.blocks.length) sections.push(current)
-
-  const mainText = clean(main.text())
-  return {
-    title: clean($('title').first().text()),
-    h1: clean($('h1').first().text()) || null,
-    metaTitle: clean($('title').first().text()) || null,
-    metaDescription: meta('meta[name="description"]') || null,
-    canonical: $('link[rel="canonical"]').attr('href') || finalUrl,
-    robots: meta('meta[name="robots"]') || 'index,follow',
-    ogImage: meta('meta[property="og:image"]') || null,
-    structured,
-    forms,
-    images,
-    internal: [...internal],
-    external: [...external],
-    sections,
-    mainText,
-    downloads: [...internal].filter((u) => /\.(pdf|docx?|xlsx?|zip)$/i.test(u)),
-    videos: $('iframe[src*="youtube"],iframe[src*="vimeo"],video source')
-      .map((_, v) => $(v).attr('src'))
-      .get(),
-  }
-}
-
 async function getWebsiteId() {
   const { data, error } = await supabase.from('websites').select('id').eq('slug', 'probouws').single()
   if (error) throw error
@@ -214,7 +94,7 @@ async function savePage(websiteId, record, data) {
     page_type: pageType,
     template: pageType === 'home' ? 'home' : 'default',
     status: 'published',
-    published_at: new Date().toISOString(),
+    published_at: data.publishedAt || new Date().toISOString(),
     source_url: record.original_url,
   }
   let pageId = existing?.id
@@ -231,7 +111,7 @@ async function savePage(websiteId, record, data) {
   const sections = data.sections.map((s, i) => ({
     website_id: websiteId,
     page_id: pageId,
-    section_type: i === 0 && s.level === 1 ? 'hero' : 'rich_text',
+    section_type: s.kind,
     position: i,
     content: s,
   }))
@@ -266,7 +146,7 @@ async function processUrl(websiteId, url) {
       record.migration_status = 'blocked'
       return record
     }
-    const data = extract(body, res.url)
+    const data = extractPage(body, res.url)
     const noindex = /noindex/i.test(data.robots)
     record.url_category = redirected ? 'redirect' : noindex ? 'public_noindex' : 'public_indexable'
     record.page_type = PAGE_TYPES[new URL(url).pathname.split('/')[1]] || (new URL(url).pathname === '/' ? 'home' : 'page')
