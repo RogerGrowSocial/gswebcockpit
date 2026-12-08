@@ -1,37 +1,24 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Figtree, Inter } from 'next/font/google'
-import { BackToTop } from '@/components/site/back-to-top'
-import { CookieBanner } from '@/components/site/cookie-banner'
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', weight: ['600', '700', '800'] })
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta' })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.probouws.nl'),
-  title: {
-    default: 'Probouws | Online voor bouw & techniek',
-    template: '%s',
-  },
-  description:
-    'Gebruiksvriendelijke, moderne en flexibele bedrijfssoftware voor de bouw en techniek. Altijd de juiste gegevens bij de hand met Robaws.',
-  generator: 'v0.app',
+  title: 'GS Webcockpit | GrowSocial',
+  description: 'Alle websites en webshops van GrowSocial op één plek.',
+  robots: { index: false, follow: false },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#eb620d',
+  themeColor: '#f6f5f3',
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl" className={`${inter.variable} ${figtree.variable} bg-background`}>
-      <body className="font-sans antialiased">
-        {children}
-        <BackToTop />
-        <CookieBanner />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
-      </body>
+    <html lang="nl" className={`bg-background ${inter.variable} ${jakarta.variable}`}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   )
 }
