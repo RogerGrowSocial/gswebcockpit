@@ -22,9 +22,18 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
     .maybeSingle()
   if (!page) notFound()
 
-  const [{ data: sections }, { data: seo }, canEdit, canPublish, canSeo] = await Promise.all([
+  const [{ data: sections }, { data: seo }, { data: media }, canEdit, canPublish, canSeo] = await Promise.all([
     supabase.from('page_sections').select('id, section_type, position, content').eq('page_id', page.id).order('position'),
-    supabase.from('seo_settings').select('meta_title, meta_description, robots').eq('page_id', page.id).maybeSingle(),
+    supabase.from('seo_settings').select('meta_title, meta_description, robots, og_image_path').eq('page_id', page.id).maybeSingle(),
+    supabase
+      .from('media_assets')
+      .select('bucket, storage_path')
+      .eq('website_id', website.id)
+      .eq('bucket', 'website-media')
+      .like('mime_type', 'image/%')
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .limit(100),
     can('content.edit'),
     can('content.publish'),
     can('seo.manage'),
@@ -47,6 +56,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
         page={page}
         sections={(sections ?? []) as Section[]}
         seo={seo}
+        mediaUrls={(media ?? []).map((m) => supabase.storage.from(m.bucket).getPublicUrl(m.storage_path).data.publicUrl)}
         canEdit={canEdit}
         canPublish={canPublish}
         canSeo={canSeo}

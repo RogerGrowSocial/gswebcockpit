@@ -83,6 +83,16 @@
   --sidebar-ring: #eb620d;
 }
 
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-50% - 2rem));
+  }
+}
+
+.logo-marquee {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

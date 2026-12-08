@@ -2,12 +2,15 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { FileText, Inbox, LayoutDashboard, Route, ScanSearch } from 'lucide-react'
+import { Award, FileText, Image as ImageIcon, Inbox, LayoutDashboard, Newspaper, Route, ScanSearch } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const ITEMS = [
   { href: '/cockpit', label: 'Overzicht', icon: LayoutDashboard },
   { href: '/cockpit/paginas', label: "Pagina's", icon: FileText },
+  { href: '/cockpit/nieuws', label: 'Nieuws', icon: Newspaper },
+  { href: '/cockpit/referenties', label: 'Referenties', icon: Award },
+  { href: '/cockpit/media', label: 'Media', icon: ImageIcon },
   { href: '/cockpit/inzendingen', label: 'Inzendingen', icon: Inbox },
   { href: '/cockpit/redirects', label: 'Redirects', icon: Route },
   { href: '/cockpit/migratie', label: 'Migratie', icon: ScanSearch },

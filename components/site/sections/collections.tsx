@@ -144,19 +144,25 @@ export function LogosSection({ data }: { data: SectionData }) {
             {data.heading || data.eyebrow}
           </p>
         )}
-        <ul className="grid grid-cols-2 items-center gap-x-10 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {images.slice(0, 24).map((img, i) => (
-            <li key={i} className="flex items-center justify-center">
-              <img
-                src={img.src || '/placeholder.svg'}
-                alt={img.alt || 'Logo van klant'}
-                loading="lazy"
-                className="h-10 w-auto max-w-[140px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
-              />
-            </li>
-          ))}
-        </ul>
       </Container>
+      <div className="logo-marquee group relative mt-10 overflow-hidden">
+        <div className="flex w-max animate-[marquee_45s_linear_infinite] gap-16 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+          {[0, 1].map((copy) => (
+            <ul key={copy} aria-hidden={copy === 1 || undefined} className="flex shrink-0 items-center gap-16">
+              {images.slice(0, 24).map((img, i) => (
+                <li key={i} className="flex h-14 items-center">
+                  <img
+                    src={img.src || '/placeholder.svg'}
+                    alt={copy === 1 ? '' : img.alt || 'Logo van klant'}
+                    loading="lazy"
+                    className="h-12 w-auto max-w-[160px] object-contain"
+                  />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
     </section>
   )
 }

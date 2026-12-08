@@ -102,6 +102,43 @@ export async function getArchive(pageType: string) {
   return data ?? []
 }
 
+export type NewsItem = {
+  id: string
+  path: string
+  title: string
+  published_at: string | null
+  image: string | null
+  excerpt: string | null
+}
+
+export const getNewsItems = cache(async (limit = 200): Promise<NewsItem[]> => {
+  const site = await getWebsite()
+  if (!site) return []
+  const db = createAdminClient()
+  const { data } = await db
+    .from('pages')
+    .select('id, path, title, published_at, seo_settings(og_image_path, meta_description)')
+    .eq('website_id', site.id)
+    .eq('page_type', 'news')
+    .eq('status', 'published')
+    .is('deleted_at', null)
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .limit(limit)
+  return (data ?? []).map((row) => {
+    const seo = (Array.isArray(row.seo_settings) ? row.seo_settings[0] : row.seo_settings) as
+      | { og_image_path: string | null; meta_description: string | null }
+      | null
+    return {
+      id: row.id,
+      path: row.path,
+      title: row.title,
+      published_at: row.published_at,
+      image: seo?.og_image_path ?? null,
+      excerpt: seo?.meta_description ?? null,
+    }
+  })
+})
+
 export async function findRedirect(path: string) {
   const site = await getWebsite()
   if (!site) return null

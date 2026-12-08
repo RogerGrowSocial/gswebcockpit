@@ -1,11 +1,36 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
-import { ARCHIVES, findRedirect, getArchive, getPublishedPage, getWebsite, normalizePath, siteIsIndexable } from '@/lib/site'
+import { ARCHIVES, findRedirect, getArchive, getNewsItems, getPublishedPage, getWebsite, normalizePath, siteIsIndexable, type Section } from '@/lib/site'
 import { SectionRenderer } from '@/components/site/section-renderer'
 import { ArchiveList } from '@/components/site/archive-list'
 import { ContactSection } from '@/components/site/contact-section'
+import { NewsArchive, NewsArticleHeader, RelatedNews } from '@/components/site/news'
 
 type Props = { params: Promise<{ slug?: string[] }> }
+
+function prepareNewsSections(sections: Section[], title: string, cover: string | null): Section[] {
+  return sections
+    .filter((s, i) => {
+      const blocks = s.content.blocks ?? []
+      const isLabelOnly = i === 0 && !s.content.heading && blocks.length === 1 && blocks[0].type === 'paragraph' && blocks[0].text.trim().toLowerCase() === 'nieuws'
+      return !isLabelOnly
+    })
+    .map((s) => {
+      const sameTitle = s.content.heading?.trim() === title.trim()
+      const blocks = (s.content.blocks ?? []).filter((b) => !(b.type === 'image' && cover && b.src === cover))
+      return { ...s, content: { ...s.content, heading: sameTitle ? null : s.content.heading, blocks } }
+    })
+}
+
+function readingMinutes(sections: Section[]) {
+  const words = sections
+    .flatMap((s) => s.content.blocks ?? [])
+    .map((b) => ('text' in b ? b.text : b.type === 'list' ? b.items.join(' ') : ''))
+    .join(' ')
+    .split(/\s+/)
+    .filter(Boolean).length
+  return Math.max(1, Math.round(words / 220))
+}
 
 export const revalidate = 300
 
@@ -45,6 +70,14 @@ export default async function SitePage({ params }: Props) {
 
   if (!data) {
     const archive = ARCHIVES[path]
+    if (archive?.pageType === 'news') {
+      return (
+        <>
+          <NewsArchive title={archive.title} intro="Praktische artikelen over calculatie, planning, werkbonnen en facturatie voor bouw, installatie en infra." items={await getNewsItems()} />
+          <ContactSection pagePath={path} />
+        </>
+      )
+    }
     if (archive) {
       const items = await getArchive(archive.pageType)
       return (
@@ -66,6 +99,26 @@ export default async function SitePage({ params }: Props) {
   const { page, sections, seo } = data
   const isHome = page.page_type === 'home'
   const showForm = isHome || path === '/contact' || path.includes('demo') || page.page_type === 'solution'
+
+  if (page.page_type === 'news') {
+    const body = prepareNewsSections(sections, page.title, seo?.og_image_path ?? null)
+    const related = (await getNewsItems(4)).filter((n) => n.id !== page.id).slice(0, 3)
+    return (
+      <article>
+        {seo?.structured_data?.length ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(seo.structured_data).replace(/</g, '\\u003c') }}
+          />
+        ) : null}
+        <NewsArticleHeader title={page.title} date={page.published_at} image={seo?.og_image_path ?? null} readingMinutes={readingMinutes(body)} />
+        <div className={seo?.og_image_path ? 'pt-12' : undefined}>
+          <SectionRenderer sections={body} isHome={false} />
+        </div>
+        <RelatedNews items={related} />
+      </article>
+    )
+  }
 
   return (
     <>

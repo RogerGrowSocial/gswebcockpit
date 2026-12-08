@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { requirePermission } from '@/lib/cockpit'
 import type { Block } from '@/lib/site'
@@ -75,7 +76,10 @@ export async function savePage(_prev: ActionState, formData: FormData): Promise<
   const { data: maySeo } = await supabase.rpc('has_website_permission', { p_website_id: website.id, p_permission: 'seo.manage' })
   if (maySeo) {
     const robots = String(formData.get('robots') ?? 'index,follow')
+    const cover = String(formData.get('og_image_path') ?? '').trim().slice(0, 1000)
+    if (cover && !/^https:\/\/[^\s"'<>]+$/.test(cover)) return { error: 'De omslagafbeelding moet een https-link zijn.' }
     const seo = {
+      og_image_path: cover || null,
       meta_title: String(formData.get('meta_title') ?? '').trim().slice(0, 200) || null,
       meta_description: String(formData.get('meta_description') ?? '').trim().slice(0, 400) || null,
       robots: ['index,follow', 'noindex,follow', 'noindex,nofollow'].includes(robots) ? robots : 'index,follow',
@@ -90,6 +94,65 @@ export async function savePage(_prev: ActionState, formData: FormData): Promise<
   revalidatePath(page.path)
   revalidatePath('/cockpit/paginas')
   return { ok: true }
+}
+
+export type CollectionKind = 'news' | 'reference'
+
+const COLLECTIONS: Record<CollectionKind, { prefix: string; pageType: string; intro: string }> = {
+  news: { prefix: '/nieuws', pageType: 'news', intro: 'Schrijf hier een korte inleiding van het bericht.' },
+  reference: { prefix: '/referenties', pageType: 'reference', intro: 'Vertel hier wie de klant is en hoe zij met Robaws werken.' },
+}
+
+function slugify(value: string) {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+}
+
+export async function createCollectionItem(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const kind = String(formData.get('kind')) as CollectionKind
+  const cfg = COLLECTIONS[kind]
+  if (!cfg) return { error: 'Onbekend type.' }
+  const title = String(formData.get('title') ?? '').trim().slice(0, 300)
+  const slug = slugify(title)
+  if (!slug) return { error: 'Geef een titel op.' }
+  const { supabase, website, user } = await requirePermission('content.edit')
+
+  const { data: taken } = await supabase
+    .from('pages')
+    .select('path')
+    .eq('website_id', website.id)
+    .like('path', `${cfg.prefix}/${slug}%`)
+    .is('deleted_at', null)
+  const used = new Set((taken ?? []).map((p) => p.path))
+  let path = `${cfg.prefix}/${slug}`
+  for (let n = 2; used.has(path); n++) path = `${cfg.prefix}/${slug}-${n}`
+
+  const { data: page, error } = await supabase
+    .from('pages')
+    .insert({ website_id: website.id, path, title, page_type: cfg.pageType, status: 'draft', created_by: user.id, updated_by: user.id })
+    .select('id')
+    .single()
+  if (error || !page) return { error: 'Aanmaken is mislukt.' }
+
+  const prose = (heading: string | null, text: string, position: number) => ({
+    website_id: website.id,
+    page_id: page.id,
+    section_type: 'prose',
+    position,
+    content: { v: 2, kind: 'prose', level: 2, heading, ctas: [], blocks: [{ type: 'paragraph', text }] },
+  })
+  const { error: sectionError } = await supabase
+    .from('page_sections')
+    .insert([prose(null, cfg.intro, 0), prose('Tussenkop', 'Schrijf hier de eerste alinea.', 1)])
+  if (sectionError) return { error: 'De pagina is aangemaakt, maar de secties niet.' }
+
+  revalidatePath(kind === 'news' ? '/cockpit/nieuws' : '/cockpit/referenties')
+  redirect(`/cockpit/paginas/${page.id}`)
 }
 
 const SUB_STATUSES = ['new', 'in_progress', 'handled', 'spam', 'archived']

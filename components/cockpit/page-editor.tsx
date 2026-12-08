@@ -8,7 +8,8 @@ import { Panel, buttonClass, fieldClass } from '@/components/cockpit/ui'
 type Props = {
   page: { id: string; title: string; status: string }
   sections: Section[]
-  seo: { meta_title: string | null; meta_description: string | null; robots: string } | null
+  seo: { meta_title: string | null; meta_description: string | null; robots: string; og_image_path: string | null } | null
+  mediaUrls: string[]
   canEdit: boolean
   canPublish: boolean
   canSeo: boolean
@@ -25,7 +26,7 @@ const BLOCK_LABELS: Record<string, string> = {
   image: 'Alt tekst afbeelding',
 }
 
-export function PageEditor({ page, sections, seo, canEdit, canPublish, canSeo }: Props) {
+export function PageEditor({ page, sections, seo, mediaUrls, canEdit, canPublish, canSeo }: Props) {
   const [state, action, pending] = useActionState<ActionState, FormData>(savePage, {})
   const disabled = !canEdit
 
@@ -92,6 +93,23 @@ export function PageEditor({ page, sections, seo, canEdit, canPublish, canSeo }:
             <input id="meta_title" name="meta_title" defaultValue={seo?.meta_title ?? ''} maxLength={200} className={fieldClass} />
             <label htmlFor="meta_description" className="text-sm font-medium">Meta omschrijving</label>
             <textarea id="meta_description" name="meta_description" defaultValue={seo?.meta_description ?? ''} maxLength={400} rows={4} className={textareaClass} />
+            <label htmlFor="og_image_path" className="text-sm font-medium">Omslagafbeelding</label>
+            <input
+              id="og_image_path"
+              name="og_image_path"
+              type="url"
+              list="media-library"
+              defaultValue={seo?.og_image_path ?? ''}
+              placeholder="Plak een link uit Media"
+              className={fieldClass}
+            />
+            <datalist id="media-library">
+              {mediaUrls.map((url) => <option key={url} value={url} />)}
+            </datalist>
+            {seo?.og_image_path && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={seo.og_image_path} alt="" className="aspect-[16/9] w-full rounded-md object-cover" />
+            )}
             <label htmlFor="robots" className="text-sm font-medium">Indexering</label>
             <select id="robots" name="robots" defaultValue={seo?.robots ?? 'index,follow'} className={fieldClass}>
               <option value="index,follow">Indexeren</option>
