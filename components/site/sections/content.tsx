@@ -8,6 +8,7 @@ export function SplitSection({ data, flip }: { data: SectionData; flip: boolean 
     <section className="py-16 md:py-24">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <div className={cn('flex flex-col gap-6', flip && 'lg:order-2')}>
+          {data.logo && <img src={data.logo.src} alt={data.logo.alt} loading="lazy" className="h-10 w-auto self-start object-contain" />}
           <SectionIntro eyebrow={data.eyebrow} heading={data.heading} lead={data.lead} />
           <CheckList items={data.checks} />
           <Ctas ctas={data.ctas} className="pt-2" />
@@ -66,27 +67,48 @@ export function ProseSection({ data }: { data: SectionData }) {
 export function QuoteSection({ data }: { data: SectionData }) {
   const q = data.quote
   if (!q) return null
+  const hasIntro = Boolean(data.lead?.length || data.ctas?.length || data.checks?.length)
+  const figure = (
+    <figure className={cn('flex flex-col gap-8', hasIntro ? 'h-full justify-between rounded-3xl bg-navy p-8 md:p-12' : 'mx-auto max-w-4xl items-center text-center')}>
+      <Quote aria-hidden className="size-10 fill-primary text-primary" />
+      <blockquote
+        className={cn(
+          'font-heading font-bold leading-snug text-balance',
+          hasIntro ? 'text-xl text-navy-foreground md:text-2xl' : 'text-2xl text-foreground md:text-3xl',
+        )}
+      >
+        {q.text}
+      </blockquote>
+      {(q.author || q.role) && (
+        <figcaption className="flex items-center gap-4 text-left">
+          {q.image && (
+            <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-background p-2">
+              <img src={q.image.src || '/placeholder.svg'} alt="" loading="lazy" className="max-h-full w-auto object-contain" />
+            </span>
+          )}
+          <div className="flex flex-col">
+            {q.author && <span className={cn('font-semibold', hasIntro ? 'text-navy-foreground' : 'text-foreground')}>{q.author}</span>}
+            {q.role && <span className={cn('text-sm', hasIntro ? 'text-navy-foreground/70' : 'text-muted-foreground')}>{q.role}</span>}
+          </div>
+        </figcaption>
+      )}
+    </figure>
+  )
   return (
     <section className="py-16 md:py-24">
       <Container>
-        <figure className="mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
-          {data.heading && <Eyebrow>{data.heading}</Eyebrow>}
-          <Quote aria-hidden className="size-10 fill-primary text-primary" />
-          <blockquote className="font-heading text-2xl font-bold leading-snug text-foreground text-balance md:text-3xl">
-            {q.text}
-          </blockquote>
-          {(q.author || q.role) && (
-            <figcaption className="flex items-center gap-4 text-left">
-              {q.image && (
-                <img src={q.image.src || '/placeholder.svg'} alt="" loading="lazy" className="size-14 rounded-full object-cover" />
-              )}
-              <div className="flex flex-col">
-                {q.author && <span className="font-semibold text-foreground">{q.author}</span>}
-                {q.role && <span className="text-sm text-muted-foreground">{q.role}</span>}
-              </div>
-            </figcaption>
-          )}
-        </figure>
+        {hasIntro ? (
+          <div className="grid items-stretch gap-8 rounded-3xl border border-border bg-card p-4 md:p-6 lg:grid-cols-2 lg:gap-12">
+            <div className="flex flex-col justify-center gap-6 p-4 md:p-8">
+              <SectionIntro eyebrow={data.eyebrow} heading={data.heading || 'Wat klanten zeggen'} lead={data.lead} />
+              <CheckList items={data.checks} />
+              <Ctas ctas={data.ctas} />
+            </div>
+            {figure}
+          </div>
+        ) : (
+          figure
+        )}
       </Container>
     </section>
   )

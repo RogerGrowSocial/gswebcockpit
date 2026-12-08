@@ -32,6 +32,7 @@ export type SectionData = {
   highlight?: { value: string; label?: string } | null
   ctas?: Cta[]
   image?: Img | null
+  logo?: Img | null
   images?: Img[]
   items?: Item[]
   faqs?: { q: string; a: string }[]

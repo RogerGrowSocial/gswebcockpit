@@ -1,4 +1,19 @@
-import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Calculator,
+  CalendarDays,
+  ChevronDown,
+  Clock,
+  FileText,
+  FolderKanban,
+  Package,
+  Receipt,
+  ShieldCheck,
+  Smartphone,
+  type LucideIcon,
+} from 'lucide-react'
+import { WappyPhone } from './wappy-phone'
 import { cn } from '@/lib/utils'
 import { CheckList, Container, Ctas, Picture, SectionIntro, SmartLink, safeHref } from './primitives'
 import { PricingGrid } from './pricing'
@@ -11,8 +26,26 @@ function gridCols(count: number) {
   return ''
 }
 
+const FEATURE_ICONS: [RegExp, LucideIcon][] = [
+  [/project/i, FolderKanban],
+  [/calculat/i, Calculator],
+  [/offerte/i, FileText],
+  [/planning/i, CalendarDays],
+  [/werkbon|app|mobiel/i, Smartphone],
+  [/factur/i, Receipt],
+  [/uren|hrm/i, Clock],
+  [/materieel|voorraad|artikel/i, Package],
+  [/wkb|kwaliteit/i, ShieldCheck],
+]
+
+function featureIcon(title: string) {
+  return FEATURE_ICONS.find(([re]) => re.test(title))?.[1] ?? null
+}
+
 function ItemCard({ item, variant }: { item: Item; variant: 'media' | 'feature' | 'article' }) {
   const href = safeHref(item.href)
+  const isFunctionLink = variant === 'feature' && Boolean(href?.startsWith('/functie'))
+  const FeatureIcon = variant === 'feature' && !item.image ? featureIcon(item.title) : null
   const body = (
     <>
       {item.image && variant !== 'feature' && (
@@ -29,11 +62,16 @@ function ItemCard({ item, variant }: { item: Item; variant: 'media' | 'feature' 
       {item.image && variant === 'feature' && (
         <img src={item.image.src || '/placeholder.svg'} alt="" loading="lazy" className="size-12 object-contain" />
       )}
+      {!item.image && variant === 'feature' && FeatureIcon && (
+        <span aria-hidden className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <FeatureIcon className="size-5" />
+        </span>
+      )}
       <div className="flex flex-1 flex-col gap-2">
         {item.meta && <p className="text-xs font-semibold uppercase tracking-wider text-primary">{item.meta}</p>}
         <h3 className="flex items-start justify-between gap-3 font-heading text-xl font-bold leading-snug text-foreground text-balance">
           <span>{item.title}</span>
-          {href && (
+          {href && !isFunctionLink && (
             <ArrowUpRight
               aria-hidden
               className="mt-1 size-5 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
@@ -45,6 +83,12 @@ function ItemCard({ item, variant }: { item: Item; variant: 'media' | 'feature' 
           <div className="pt-2">
             <CheckList items={item.list} />
           </div>
+        )}
+        {isFunctionLink && (
+          <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-primary">
+            Bekijk functie
+            <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
         )}
       </div>
     </>
@@ -116,6 +160,25 @@ export function CardsSection({ data }: { data: SectionData }) {
   const isArticle = data.variant === 'articles' || items.filter((i) => i.meta).length >= items.length / 2
   const smallIcons = withImages > 0 && items.every((i) => !i.image || /icon|\.svg/i.test(i.image.src))
   const variant = isArticle ? 'article' : smallIcons || !withImages ? 'feature' : 'media'
+
+  if (data.highlight?.value && !isPricing) {
+    return (
+      <section className="py-16 md:py-24">
+        <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <div className="flex flex-col gap-6">
+            <SectionIntro eyebrow={data.eyebrow} heading={data.heading} lead={data.lead} />
+            <p className="flex flex-col gap-1 self-start rounded-xl border border-border bg-card px-5 py-4">
+              <strong className="font-heading text-2xl font-bold text-primary">{data.highlight.value}</strong>
+              {data.highlight.label && <span className="text-sm text-muted-foreground">{data.highlight.label}</span>}
+            </p>
+            <CheckList items={data.checks} />
+            <Ctas ctas={data.ctas} className="pt-2" />
+          </div>
+          <WappyPhone items={items} />
+        </Container>
+      </section>
+    )
+  }
 
   return (
     <section className="py-16 md:py-24">

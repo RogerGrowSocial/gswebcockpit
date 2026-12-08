@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Mail, Phone } from 'lucide-react'
+import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react'
 import { CONTACT } from '@/lib/nav'
 import { BrochureButton } from './brochure-dialog'
 
@@ -50,6 +50,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[]; more?:
       { label: 'Integraties', href: '/integraties' },
       { label: "Video's", href: '/videos' },
       { label: 'Kennisbank', href: '/kennisbank' },
+      { label: 'Agenda', href: '/agenda' },
       { label: 'Support', href: '/support' },
       { label: 'Contact', href: '/contact' },
     ],
@@ -71,30 +72,30 @@ export function SiteFooter() {
         Footer Probouws
       </h2>
 
-      <section className="bg-primary text-primary-foreground">
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-14 md:px-8 lg:flex-row lg:items-center lg:justify-between">
+      <section className="bg-background px-5 pb-16 md:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 rounded-3xl bg-navy p-8 text-navy-foreground md:p-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex max-w-2xl flex-col gap-3">
-            <p className="font-heading text-3xl font-bold leading-tight text-balance md:text-4xl">
+            <p className="font-heading text-3xl font-bold leading-tight text-navy-foreground text-balance md:text-4xl">
               Klaar voor software die écht past bij jouw bouw- of installatiebedrijf?
             </p>
-            <p className="text-base leading-relaxed text-primary-foreground/90 text-pretty">
+            <p className="text-base leading-relaxed text-navy-foreground/80 text-pretty">
               Plan een gratis demo van Robaws. We laten in 30 minuten zien hoe je projecten, planning en facturatie in één systeem regelt.
             </p>
           </div>
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
             <Link
               href={CONTACT.demoHref}
-              className="inline-flex justify-center rounded-md bg-foreground px-6 py-3.5 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+              className="inline-flex justify-center rounded-md bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
               Gratis demo aanvragen
             </Link>
             <BrochureButton
               placement="footer"
-              className="inline-flex justify-center rounded-md border border-primary-foreground/40 px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+              className="inline-flex justify-center rounded-md border border-navy-foreground/30 px-6 py-3.5 text-sm font-semibold text-navy-foreground transition-colors hover:bg-navy-foreground/10"
             />
             <a
               href={CONTACT.phoneHref}
-              className="inline-flex items-center justify-center gap-2 rounded-md border border-primary-foreground/40 px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-navy-foreground/30 px-6 py-3.5 text-sm font-semibold text-navy-foreground transition-colors hover:bg-navy-foreground/10"
             >
               <Phone className="size-4" aria-hidden />
               {CONTACT.phone}
@@ -111,6 +112,18 @@ export function SiteFooter() {
               Probouws is premium partner van Robaws: de alles-in-één bedrijfssoftware voor bouw, installatie en infra. Van calculatie en planning tot werkbon en factuur, met implementatie en begeleiding in heel Nederland.
             </p>
             <div className="flex flex-col gap-2 text-sm">
+              <address className="flex items-start gap-2 not-italic text-background/80">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                <span>
+                  Probouws B.V.
+                  <br />
+                  Broekwal 62a, 5268 HD Helvoirt
+                </span>
+              </address>
+              <p className="flex items-center gap-2 text-background/80">
+                <Clock className="size-4 text-primary" aria-hidden />
+                Ma t/m vr van 08:00 tot 17:00 uur
+              </p>
               <a href={CONTACT.phoneHref} className="flex items-center gap-2 text-background/80 hover:text-background">
                 <Phone className="size-4 text-primary" aria-hidden />
                 {CONTACT.phone}
@@ -118,6 +131,15 @@ export function SiteFooter() {
               <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-2 text-background/80 hover:text-background">
                 <Mail className="size-4 text-primary" aria-hidden />
                 {CONTACT.email}
+              </a>
+              <a
+                href="https://www.linkedin.com/company/98967591/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-2 self-start rounded-full border border-background/20 px-3 py-1.5 text-xs font-semibold text-background/80 hover:border-primary hover:text-background"
+              >
+                <ExternalLink className="size-3.5" aria-hidden />
+                Volg ons op LinkedIn
               </a>
             </div>
           </div>

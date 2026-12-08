@@ -1,6 +1,10 @@
+import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { BrochureButton } from '../brochure-dialog'
 import { CheckList, Container, Ctas, Eyebrow, Heading, Picture } from './primitives'
 import type { Cta, SectionData } from './types'
+
+const TRUST = ['20 jaar software-ervaring', 'Premium partner van Robaws', 'Persoonlijke ondersteuning in Nederland']
 
 const FALLBACK_CTAS: Cta[] = [
   { label: 'Plan een gratis demo', href: '/contact', variant: 'primary' },
@@ -36,7 +40,25 @@ export function HeroSection({ data, isHome }: { data: SectionData; isHome: boole
               <CheckList items={data.checks.slice(0, 6)} />
             </div>
           ) : null}
-          <Ctas ctas={ctas} className="pt-2" />
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Ctas ctas={ctas} />
+            {isHome && (
+              <BrochureButton
+                placement="content"
+                className="inline-flex items-center justify-center rounded-lg border border-border bg-background px-6 py-3.5 text-base font-semibold text-foreground transition-colors hover:border-foreground/30"
+              />
+            )}
+          </div>
+          {isHome && (
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-sm font-medium text-foreground">
+              {TRUST.map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check aria-hidden className="size-4 text-success" strokeWidth={3} />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         {image && (
           <div className="relative lg:col-span-6">

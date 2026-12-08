@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { SmartLink, safeHref } from './primitives'
+import { SmartLink } from './primitives'
 import type { Item } from './types'
 
 type Period = 'yearly' | 'monthly'
@@ -15,42 +16,47 @@ function PricingCard({ item, featured, period }: { item: Item; featured: boolean
   return (
     <div
       className={cn(
-        'flex h-full flex-col gap-6 rounded-2xl border p-6 md:p-8',
-        featured ? 'border-primary bg-foreground text-background' : 'border-border bg-card',
+        'relative flex h-full flex-col gap-6 rounded-2xl border p-6 md:p-8',
+        featured ? 'border-primary bg-primary text-primary-foreground shadow-xl shadow-primary/20' : 'border-border bg-card',
       )}
     >
+      {featured && (
+        <span className="absolute -top-3 left-6 rounded-full bg-navy px-3 py-1 text-xs font-semibold text-navy-foreground md:left-8">
+          Populairste keuze
+        </span>
+      )}
       <div className="flex flex-col gap-2">
-        <h3 className={cn('font-heading text-xl font-bold', featured ? 'text-background' : 'text-foreground')}>{item.title}</h3>
+        <h3 className={cn('font-heading text-xl font-bold', featured ? 'text-primary-foreground' : 'text-foreground')}>{item.title}</h3>
         {price && (
           <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className={cn('font-heading text-4xl font-extrabold', featured ? 'text-background' : 'text-foreground')}>{price}</span>
+            <span className={cn('font-heading text-4xl font-extrabold', featured ? 'text-primary-foreground' : 'text-foreground')}>{price}</span>
             {hasToggle && (
-              <span className={cn('text-sm', featured ? 'text-background/75' : 'text-muted-foreground')}>
+              <span className={cn('text-sm', featured ? 'text-primary-foreground/85' : 'text-muted-foreground')}>
                 {monthly ? 'per maand' : 'per maand, jaarlijks betaald'}
               </span>
             )}
           </p>
         )}
-        {text && <p className={cn('leading-relaxed', featured ? 'text-background/75' : 'text-muted-foreground')}>{text}</p>}
+        {text && <p className={cn('leading-relaxed', featured ? 'text-primary-foreground/85' : 'text-muted-foreground')}>{text}</p>}
       </div>
       {item.list && (
         <ul className="flex flex-1 flex-col gap-3">
           {item.list.map((l, i) => (
-            <li key={i} className={cn('flex gap-3 leading-relaxed', featured ? 'text-background' : 'text-foreground')}>
-              <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+            <li key={i} className={cn('flex gap-3 leading-relaxed', featured ? 'text-primary-foreground' : 'text-foreground')}>
+              <Check aria-hidden strokeWidth={3} className={cn('mt-1 size-4 shrink-0', featured ? 'text-primary-foreground' : 'text-success')} />
               {l}
             </li>
           ))}
         </ul>
       )}
       <SmartLink
-        href={safeHref(item.href) ?? '/demo-aanvragen'}
+        href="/demo-aanvragen"
         className={cn(
           'inline-flex items-center justify-center rounded-lg px-5 py-3 font-semibold transition-opacity hover:opacity-90',
-          featured ? 'bg-primary text-primary-foreground' : 'border border-border text-foreground',
+          featured ? 'bg-navy text-navy-foreground' : 'bg-primary text-primary-foreground',
         )}
       >
-        {safeHref(item.href) ? 'Meer informatie' : 'Gratis demo'}
+        Gratis demo
       </SmartLink>
     </div>
   )

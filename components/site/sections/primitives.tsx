@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check, Phone } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Block, Cta, Img } from './types'
 
@@ -120,8 +120,9 @@ export function Ctas({ ctas, className, inverted }: { ctas?: Cta[]; className?: 
                   : 'border border-border bg-background text-foreground hover:border-foreground/30',
             )}
           >
+            {href.startsWith('tel:') && <Phone aria-hidden className="size-4" />}
             {c.label}
-            {c.variant === 'primary' && <ArrowRight aria-hidden className="size-4" />}
+            {c.variant === 'primary' && !href.startsWith('tel:') && <ArrowRight aria-hidden className="size-4" />}
           </SmartLink>
         )
       })}
