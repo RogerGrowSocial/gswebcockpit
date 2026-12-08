@@ -44,7 +44,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getPublishedPage(path)
 
   if (!data) {
-    if (archive) return { title: `${archive.title} | Probouws`, description: archive.intro, robots: indexable ? undefined : { index: false, follow: false } }
+    if (archive) {
+      return {
+        title: `${archive.title} | Probouws`,
+        description: archive.intro,
+        alternates: { canonical: path },
+        robots: indexable ? undefined : { index: false, follow: false },
+      }
+    }
     return { title: 'Pagina niet gevonden | Probouws' }
   }
   const { seo, page } = data
@@ -82,6 +89,10 @@ export default async function SitePage({ params }: Props) {
     const featureSlug = path.match(/^\/functies\/([a-z0-9-]+)$/)?.[1]
     if (featureSlug && (await getPublishedPage(`/functie/${featureSlug}`))) {
       permanentRedirect(`/functie/${featureSlug}`)
+    }
+    const integrationSlug = path.match(/^\/integraties\/([a-z0-9-]+)$/)?.[1]
+    if (integrationSlug && (await getPublishedPage(`/integratie/${integrationSlug}`))) {
+      permanentRedirect(`/integratie/${integrationSlug}`)
     }
     const archive = ARCHIVES[path]
     if (archive?.pageType === 'news') {
