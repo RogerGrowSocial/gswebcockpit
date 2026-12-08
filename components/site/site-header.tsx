@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Phone } from 'lucide-react'
 import { CONTACT } from '@/lib/nav'
+import { BrochureButton } from './brochure-dialog'
 import { DesktopNav } from './desktop-nav'
 import { MobileNav } from './mobile-nav'
 
@@ -14,6 +15,7 @@ export function SiteHeader() {
             {CONTACT.phone}
           </a>
           <nav aria-label="Snelkoppelingen" className="flex items-center gap-5">
+            <BrochureButton placement="header" className="font-medium text-background/80 hover:text-background" />
             <a href={CONTACT.loginHref} className="font-medium text-background/80 hover:text-background">
               Login
             </a>

@@ -5,6 +5,7 @@ import { SectionRenderer } from '@/components/site/section-renderer'
 import { ArchiveList } from '@/components/site/archive-list'
 import { ContactSection } from '@/components/site/contact-section'
 import { NewsArchive, NewsArticleHeader, RelatedNews } from '@/components/site/news'
+import { ReferenceGrid } from '@/components/site/reference-grid'
 
 type Props = { params: Promise<{ slug?: string[] }> }
 
@@ -63,12 +64,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+const ENTRY_ALIASES: Record<string, string> = {
+  '/functie': '/functies',
+  '/integratie': '/integraties',
+}
+
 export default async function SitePage({ params }: Props) {
   const { slug } = await params
   const path = normalizePath(slug)
+
+  const entryAlias = ENTRY_ALIASES[path]
+  if (entryAlias) permanentRedirect(entryAlias)
+
   const data = await getPublishedPage(path)
 
   if (!data) {
+    const featureSlug = path.match(/^\/functies\/([a-z0-9-]+)$/)?.[1]
+    if (featureSlug && (await getPublishedPage(`/functie/${featureSlug}`))) {
+      permanentRedirect(`/functie/${featureSlug}`)
+    }
     const archive = ARCHIVES[path]
     if (archive?.pageType === 'news') {
       return (
@@ -117,6 +131,24 @@ export default async function SitePage({ params }: Props) {
         </div>
         <RelatedNews items={related} />
       </article>
+    )
+  }
+
+  if (path === '/referenties') {
+    const references = (await getArchive('reference')).filter((r) => r.path !== '/referenties')
+    const isEmptyNotice = (s: Section) =>
+      s.content?.kind === 'prose' &&
+      JSON.stringify(s.content).includes('nog geen referenties gepubliceerd')
+    const visible = sections.filter((s) => !isEmptyNotice(s))
+    const ctaIndex = visible.findIndex((s) => s.content?.kind === 'cta')
+    const before = ctaIndex === -1 ? visible : visible.slice(0, ctaIndex)
+    const after = ctaIndex === -1 ? [] : visible.slice(ctaIndex)
+    return (
+      <>
+        <SectionRenderer sections={before} isHome={false} />
+        <ReferenceGrid items={references} />
+        {after.length ? <SectionRenderer sections={after} isHome={false} /> : null}
+      </>
     )
   }
 

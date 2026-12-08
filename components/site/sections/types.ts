@@ -17,6 +17,8 @@ export type Item = {
   meta: string | null
   list: string[] | null
   price: string | null
+  priceMonthly?: string | null
+  textMonthly?: string | null
 }
 
 export type SectionData = {
@@ -27,6 +29,7 @@ export type SectionData = {
   level?: number
   lead?: string[]
   checks?: string[]
+  highlight?: { value: string; label?: string } | null
   ctas?: Cta[]
   image?: Img | null
   images?: Img[]

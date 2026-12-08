@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react'
 import { submitContact, type ContactState } from '@/app/actions/contact'
+import { COMPANY_SIZES } from '@/lib/form-options'
 
 const inputClass =
   'h-11 rounded-md border border-input bg-background px-3 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -41,6 +42,19 @@ export function ContactForm({ pagePath }: { pagePath: string }) {
         <div className="flex flex-col gap-2">
           <label htmlFor="phone" className="text-sm font-medium text-foreground">Telefoonnummer</label>
           <input id="phone" name="phone" type="tel" autoComplete="tel" className={inputClass} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="company_size" className="text-sm font-medium text-foreground">Bedrijfsgrootte</label>
+          <select id="company_size" name="company_size" defaultValue="" className={inputClass}>
+            <option value="" disabled>Aantal medewerkers</option>
+            {COMPANY_SIZES.map((s) => (
+              <option key={s} value={s}>{s} medewerkers</option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="current_software" className="text-sm font-medium text-foreground">Welke software gebruiken jullie momenteel?</label>
+          <input id="current_software" name="current_software" placeholder="Bijvoorbeeld Excel of Snelstart" className={inputClass} />
         </div>
       </div>
       <div className="flex flex-col gap-2">

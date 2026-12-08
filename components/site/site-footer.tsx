@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Mail, Phone } from 'lucide-react'
 import { CONTACT } from '@/lib/nav'
+import { BrochureButton } from './brochure-dialog'
 
 const COLUMNS: { title: string; links: { label: string; href: string }[]; more?: { label: string; href: string } }[] = [
   {
@@ -24,7 +25,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[]; more?:
       { label: 'Mobiele werkbon', href: '/functie/mobiele-werkbon' },
       { label: 'Wkb software', href: '/functie/wet-kwaliteitsborging-wkb' },
     ],
-    more: { label: 'Alle functies', href: '/functie' },
+    more: { label: 'Alle functies', href: '/functies' },
   },
   {
     title: 'Populair',
@@ -87,6 +88,10 @@ export function SiteFooter() {
             >
               Gratis demo aanvragen
             </Link>
+            <BrochureButton
+              placement="footer"
+              className="inline-flex justify-center rounded-md border border-primary-foreground/40 px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+            />
             <a
               href={CONTACT.phoneHref}
               className="inline-flex items-center justify-center gap-2 rounded-md border border-primary-foreground/40 px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
