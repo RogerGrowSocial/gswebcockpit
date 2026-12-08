@@ -23,6 +23,7 @@ export function SectionRenderer({ sections, isHome }: { sections: Section[]; isH
           case 'split':
             return <SplitSection key={section.id} data={data} flip={splitCount++ % 2 === 1} />
           case 'cards':
+            if (data.video) return <VideoSection key={section.id} data={data} />
             return <CardsSection key={section.id} data={data} />
           case 'logos':
             return <LogosSection key={section.id} data={data} />

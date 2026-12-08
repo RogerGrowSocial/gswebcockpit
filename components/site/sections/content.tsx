@@ -109,23 +109,59 @@ function toEmbed(src: string) {
   return null
 }
 
+function toFileUrl(src: string) {
+  try {
+    const url = new URL(src.startsWith('//') ? `https:${src}` : src)
+    return /\.(mp4|webm|m4v|mov)$/i.test(url.pathname) ? url.toString() : null
+  } catch {
+    return null
+  }
+}
+
 export function VideoSection({ data }: { data: SectionData }) {
   const embed = data.video ? toEmbed(data.video) : null
-  if (!embed) return null
+  const file = !embed && data.video ? toFileUrl(data.video) : null
+  const lead = data.lead ?? []
+  if (!embed && !file && lead.length === 0) return null
+  const title = data.heading || 'Video'
   return (
-    <section className="py-16 md:py-24">
-      <Container className="flex flex-col gap-10">
-        <SectionIntro eyebrow={data.eyebrow} heading={data.heading} lead={data.lead} center />
-        <div className="mx-auto aspect-video w-full max-w-5xl overflow-hidden rounded-2xl bg-secondary shadow-sm ring-1 ring-border">
-          <iframe
-            src={embed}
-            title={data.heading || 'Video'}
-            loading="lazy"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-            className="size-full"
-          />
-        </div>
+    <section className="py-12 md:py-16">
+      <Container className="flex flex-col gap-12">
+        {(embed || file) && (
+          <div className="mx-auto aspect-video w-full max-w-5xl overflow-hidden rounded-2xl bg-foreground shadow-sm ring-1 ring-border">
+            {embed ? (
+              <iframe
+                src={embed}
+                title={title}
+                loading="lazy"
+                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowFullScreen
+                className="size-full"
+              />
+            ) : (
+              <video
+                src={file!}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label={title}
+                className="size-full bg-foreground object-contain"
+              >
+                <a href={file!}>Download de video</a>
+              </video>
+            )}
+          </div>
+        )}
+        {lead.length > 0 && (
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+            <h2 className="font-heading text-2xl font-extrabold text-foreground">Beschrijving</h2>
+            {lead.map((p, i) => (
+              <p key={i} className="text-lg leading-relaxed text-muted-foreground text-pretty">
+                {p}
+              </p>
+            ))}
+          </div>
+        )}
       </Container>
     </section>
   )
