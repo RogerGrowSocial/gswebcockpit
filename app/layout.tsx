@@ -1,10 +1,12 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
+import { Figtree, Inter } from 'next/font/google'
+import { BackToTop } from '@/components/site/back-to-top'
+import { CookieBanner } from '@/components/site/cookie-banner'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', weight: ['600', '700', '800'] })
+const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', weight: ['600', '700', '800'] })
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.probouws.nl'),
@@ -23,9 +25,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="nl" className={`${inter.variable} ${jakarta.variable} bg-background`}>
+    <html lang="nl" className={`${inter.variable} ${figtree.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
+        <BackToTop />
+        <CookieBanner />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
