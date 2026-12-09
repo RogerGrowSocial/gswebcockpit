@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react'
 import { CONTACT } from '@/lib/nav'
 import { BrochureButton } from './brochure-dialog'
@@ -66,12 +69,14 @@ const BADGES = [
 ]
 
 export function SiteFooter() {
+  const pathname = usePathname()
   return (
     <footer aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
         Footer Probouws
       </h2>
 
+      {pathname !== '/' && (
       <section className="bg-background px-5 pb-16 md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 rounded-3xl bg-navy p-8 text-navy-foreground md:p-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex max-w-2xl flex-col gap-3">
@@ -103,6 +108,7 @@ export function SiteFooter() {
           </div>
         </div>
       </section>
+      )}
 
       <div className="bg-foreground text-background">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-2 md:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
