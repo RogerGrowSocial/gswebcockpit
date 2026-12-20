@@ -1,10 +1,6 @@
-'use client'
-
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react'
 import { CONTACT } from '@/lib/nav'
-import { BrochureButton } from './brochure-dialog'
 
 const COLUMNS: { title: string; links: { label: string; href: string }[]; more?: { label: string; href: string } }[] = [
   {
@@ -69,46 +65,11 @@ const BADGES = [
 ]
 
 export function SiteFooter() {
-  const pathname = usePathname()
   return (
     <footer aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
         Footer Probouws
       </h2>
-
-      {pathname !== '/' && (
-      <section className="bg-background px-5 pb-16 md:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 rounded-3xl bg-navy p-8 text-navy-foreground md:p-12 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex max-w-2xl flex-col gap-3">
-            <p className="font-heading text-3xl font-bold leading-tight text-navy-foreground text-balance md:text-4xl">
-              Klaar voor software die écht past bij jouw bouw- of installatiebedrijf?
-            </p>
-            <p className="text-base leading-relaxed text-navy-foreground/80 text-pretty">
-              Plan een gratis demo van Robaws. We laten in 30 minuten zien hoe je projecten, planning en facturatie in één systeem regelt.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-            <Link
-              href={CONTACT.demoHref}
-              className="inline-flex justify-center rounded-md bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              Gratis demo aanvragen
-            </Link>
-            <BrochureButton
-              placement="footer"
-              className="inline-flex justify-center rounded-md border border-navy-foreground/30 px-6 py-3.5 text-sm font-semibold text-navy-foreground transition-colors hover:bg-navy-foreground/10"
-            />
-            <a
-              href={CONTACT.phoneHref}
-              className="inline-flex items-center justify-center gap-2 rounded-md border border-navy-foreground/30 px-6 py-3.5 text-sm font-semibold text-navy-foreground transition-colors hover:bg-navy-foreground/10"
-            >
-              <Phone className="size-4" aria-hidden />
-              {CONTACT.phone}
-            </a>
-          </div>
-        </div>
-      </section>
-      )}
 
       <div className="bg-foreground text-background">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-2 md:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">

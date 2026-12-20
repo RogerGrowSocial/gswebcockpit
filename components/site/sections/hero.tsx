@@ -1,4 +1,5 @@
-import { Check } from 'lucide-react'
+import { Check, Phone } from 'lucide-react'
+import { CONTACT } from '@/lib/nav'
 import { cn } from '@/lib/utils'
 import { BrochureButton } from '../brochure-dialog'
 import { CheckList, Container, Ctas, Eyebrow, Heading, Picture } from './primitives'
@@ -13,6 +14,7 @@ const FALLBACK_CTAS: Cta[] = [
 
 export function HeroSection({ data, isHome }: { data: SectionData; isHome: boolean }) {
   const ctas = data.ctas?.length ? data.ctas : isHome ? FALLBACK_CTAS : []
+  const homeDemoCta = ctas.find((c) => c.variant === 'primary' && !c.href.startsWith('tel:')) ?? { label: 'Demo aanvragen', href: CONTACT.demoHref, variant: 'primary' as const }
   const lead = (data.lead ?? []).slice(0, isHome ? 2 : 3)
   const image = data.image
 
@@ -40,15 +42,25 @@ export function HeroSection({ data, isHome }: { data: SectionData; isHome: boole
               <CheckList items={data.checks.slice(0, 6)} />
             </div>
           ) : null}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Ctas ctas={ctas} />
-            {isHome && (
-              <BrochureButton
-                placement="content"
-                className="inline-flex items-center justify-center rounded-lg border border-border bg-background px-6 py-3.5 text-base font-semibold text-foreground transition-colors hover:border-foreground/30"
-              />
-            )}
-          </div>
+          {isHome ? (
+            <div className="flex flex-col items-start gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <Ctas ctas={[homeDemoCta]} />
+                <BrochureButton
+                  placement="content"
+                  className="inline-flex items-center justify-center rounded-lg border border-border bg-background px-6 py-3.5 text-base font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2"
+                />
+              </div>
+              <a href={CONTACT.phoneHref} className="inline-flex items-center gap-2 py-1 text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2">
+                <Phone aria-hidden className="size-4 text-primary" />
+                {CONTACT.phone}
+              </a>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Ctas ctas={ctas} />
+            </div>
+          )}
           {isHome && (
             <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-sm font-medium text-foreground">
               {TRUST.map((t) => (
@@ -62,8 +74,8 @@ export function HeroSection({ data, isHome }: { data: SectionData; isHome: boole
         </div>
         {image && (
           <div className="relative lg:col-span-6">
-            <div aria-hidden className="absolute -inset-4 -z-0 rounded-3xl bg-secondary md:-inset-6" />
-            <Picture image={image} eager className="relative rounded-2xl object-contain" />
+            {!isHome && <div aria-hidden className="absolute -inset-4 -z-0 rounded-3xl bg-secondary md:-inset-6" />}
+            <Picture image={image} eager className={cn('relative object-contain', !isHome && 'rounded-2xl')} />
           </div>
         )}
       </Container>

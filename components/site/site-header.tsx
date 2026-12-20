@@ -16,9 +16,6 @@ export function SiteHeader() {
           </a>
           <nav aria-label="Snelkoppelingen" className="flex items-center gap-5">
             <BrochureButton placement="header" className="font-medium text-background/80 hover:text-background" />
-            <a href={CONTACT.loginHref} className="font-medium text-background/80 hover:text-background">
-              Login
-            </a>
             <Link href="/support" className="font-medium text-background/80 hover:text-background">
               Support
             </Link>
