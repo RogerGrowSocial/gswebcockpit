@@ -123,7 +123,7 @@ function SectorBand({ items }: { items: Item[] }) {
             )}
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/40 to-foreground/0" />
             <div className="relative mt-auto flex flex-col gap-2 p-6 text-background md:p-7">
-              <h3 className="font-heading text-2xl font-bold">{item.title}</h3>
+              <h3 className="font-heading text-2xl font-bold text-white">{item.title}</h3>
               {item.text && <p className="leading-relaxed text-background/85 text-pretty">{item.text}</p>}
               {href && (
                 <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">
